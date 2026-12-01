@@ -480,3 +480,17 @@ dialog {border-radius:16px}
  .result h1{margin-bottom:20px}
 }
 @media(max-width:720px){.composition.result .atmosphere{flex:none;overflow:hidden;border-radius:16px}.composition.result .light-body{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto}}
+
+/* The drop travels through studio space; only its silhouette and ripple move. */
+.model-ready .liquid-path{position:absolute;inset:0;pointer-events:none;opacity:0;animation:pour-travel 680ms linear both}
+.liquid-path b{position:absolute;left:48.6%;top:3%;height:8%;aspect-ratio:.78;border-radius:52% 46% 52% 50% / 65% 64% 38% 38%;background:radial-gradient(ellipse at 30% 28%,#fff5cf 0%,#ffe4a0 10%,#d89b4c 39%,#ac5e27 68%,#f7cd80 95%);box-shadow:inset 0 0 0 .6px #fff3cc99;animation:pour-form 680ms linear both;transform-origin:50% 85%}
+.model-ready .liquid-ring{position:absolute;left:50%;top:38.2%;width:14%;height:2.4%;border:1px solid #fff0ba;border-radius:50%;opacity:0;animation:pour-ring 620ms ease-out both}
+@keyframes pour-travel{0%{opacity:0;transform:translateY(-2%)}18%{opacity:1;transform:translateY(0)}48%{opacity:1;transform:translateY(8%)}85%{opacity:1;transform:translateY(27%)}100%{opacity:0;transform:translateY(31%)}}
+@keyframes pour-form{0%{transform:scale(.4)}30%{transform:scale(.84,1.08)}78%{transform:scale(.76,1.25)}100%{transform:scale(1.55,.16)}}
+@keyframes pour-ring{0%{opacity:0;transform:translate(-50%,-50%) scale(.12)}15%{opacity:.9}100%{opacity:0;transform:translate(-50%,-50%) scale(1.13)}}
+.water-ghost{position:fixed;z-index:3;pointer-events:none;margin:0}
+.water-reveal{animation:water-type 900ms cubic-bezier(.2,.72,.19,1) both}
+@keyframes water-type{0%,16%{opacity:0;transform:translateY(7px);filter:blur(4px)}70%{filter:blur(0)}100%{opacity:1;transform:none}}
+.motion-off :is(.liquid-path,.liquid-ring,.water-ghost){display:none}
+.motion-off .water-reveal{animation:none}
+@media(prefers-reduced-motion:reduce){.liquid-path,.liquid-ring,.water-ghost{display:none}}

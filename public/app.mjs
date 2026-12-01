@@ -112,7 +112,7 @@ async function result(intensity=answers.intensity){
   const selected=chooseAdaptive(config,answers,{date:now(),alternativeIndex});
   if(selected.resetMorning){answers={};step=0;renderQuiz();return;}
   if(selected.empty){view='result';mount(layout(el('section',{class:'copy'},el('h1',{},'Gerade kein passender Duft.'),el('p',{class:'empty-detail'},selected.reason),btn('Auswahl ändern',()=>edit(0),'primary')),'empty'));return;}
-  step=stages().length;view='result';history.pushState(flowState(),'','/');renderResult(selected);
+  step=stages().length;view='result';history.pushState(flowState(),'','/');renderResult(selected,true);
  }catch(e){
   if(e.name!=='AbortError'&&id===run){const message='Der aktuelle Bestand ist nicht erreichbar. Bitte erneut versuchen.';if(error)error.textContent=message;else toast(message);if(action)action.textContent='Andere Mischung';}
  }finally{if(id===run){busy=false;main.removeAttribute('aria-busy');main.querySelectorAll('.choice,.result-actions button').forEach(b=>{if(b.dataset.only==='true')return;b.disabled=false;});}}
@@ -135,7 +135,10 @@ function showNewOils(){
  box.append(el('p',{class:'help'},'Bei ungeklärter regionaler Diffuseranwendung bleiben es Verhältnisse, keine Tropfenangaben. Die Quellen findest du unter Info.'));
  if(!dialog.open)dialog.showModal();
 }
-function renderResult(selected){
+function renderResult(selected,reveal=false){
+ const previous=reveal&&!motionReduced()?main.querySelector('.copy'):null;
+ const rect=previous?.getBoundingClientRect?.();
+ const ghost=rect&&previous.cloneNode&&previous.animate?previous.cloneNode(true):null;
  const r=selected.recipe,dosed=!!selected.parts;
  const copy=el('section',{class:'copy'},el('h1',{},r.name));
  const parts=el('dl',{class:'recipe-parts','aria-label':dosed?'Geprüfte Tropfenmengen':'Mischungsverhältnis, keine Dosierung'});
@@ -149,6 +152,15 @@ function renderResult(selected){
  copy.append(el('div',{class:'result-actions'},selected.alternatives?again:null,btn('Auswahl ändern',showSelection,'text-button')));
 
  copy.append(el('div',{class:'flow-error',role:'alert'}));mount(layout(copy,'result'),selected.parts?.reduce((sum,p)=>sum+p.drops,0)||0);
+ if(ghost){
+  ghost.inert=true;ghost.setAttribute('aria-hidden','true');ghost.classList.add('water-ghost');
+  Object.assign(ghost.style,{left:rect.left+'px',top:rect.top+'px',width:rect.width+'px'});
+  document.body.append(ghost);
+  const out=ghost.animate([{opacity:.92,filter:'blur(0px)'},{opacity:0,filter:'blur(6px)',transform:'translateY(-5px)'}],{duration:245,easing:'ease-out',fill:'forwards'});
+  out.finished.then(()=>ghost.remove(),()=>ghost.remove());
+  copy.classList.add('water-reveal');
+ }
+ 
 }
 function showSources(){
  const box=document.querySelector('#dialog-content');box.replaceChildren(
