@@ -429,3 +429,34 @@ body { background:radial-gradient(ellipse at 98% 12%,#a5b5bf22,transparent 52%),
 dialog {border-radius:16px}
 @media(min-width:721px){.composition .light-body {width:min(78%,330px)}}
 @media(max-width:720px){.activity-choices{grid-template-columns:repeat(2,minmax(0,1fr))}.activity-choices .choice{min-height:62px}.activity-choices .choice-name{font-size:clamp(.94rem,4vw,1.08rem)}}
+
+/* A suspended drop of amber glass. The seasonal landscape forms its backdrop. */
+.step-0 .atmosphere {perspective:850px}
+.step-0 .light-body {width:min(100%,480px);aspect-ratio:1.26;transform:none}
+.step-0 .light-body::before,.step-0 .lens-surface,.step-0 .lens-surface::after,.step-0 .lens-rim {border-radius:1.5rem}
+.step-0 .lens-surface img {object-position:center 55%;transform:scale(1.09)}
+.step-0 .lens-rim {inset:0;border-color:#fff5;box-shadow:inset 0 0 0 1px #fff2}
+.step-0 .light-body::after {content:"";position:absolute;left:36%;top:18%;width:30%;aspect-ratio:1;transform:rotate(-45deg);border-radius:60% 8% 60% 56%;background:radial-gradient(ellipse at 34% 18%,#fff5ce 0%,#fff1c8b3 3%,transparent 10%),radial-gradient(ellipse at 74% 77%,#ffb03d 0%,#9c4913bb 30%,transparent 65%),linear-gradient(140deg,#ffe4a8cc,#ae692780 41%,#753008ce 72%,#f4b65d);box-shadow:inset 2px 3px 4px #fff3cb99,inset -3px -4px 8px #50251088,0 16px 21px -12px #2c1c18aa}
+.step-0 .lens-rim::after {display:block;inset:auto auto 17% 36%;width:30%;height:4%;border:0;border-radius:50%;background:#3227195c;filter:blur(6px);transform:none}
+@media(max-width:720px){
+ .composition.step-0 {display:flex;flex-direction:column;align-items:stretch;gap:0}
+ .step-0 .atmosphere {order:-1;position:relative;inset:auto;width:100%;height:auto;margin:2px 0 8px}
+ .step-0 .light-body {width:100%;height:clamp(112px,19svh,168px);aspect-ratio:auto}
+ .step-0 .light-body::after {width:clamp(44px,14vw,66px);left:calc(50% - clamp(22px,7vw,33px));top:20%}
+ .step-0 .lens-rim::after {width:16%;left:42%}
+ .step-0 .copy {padding-top:0}
+ .step-0 .flow-nav {height:28px}
+ .step-0 h1 {max-width:none;font-size:clamp(36px,9vw,54px);margin:7px 0 18px}
+ .step-0 h1 br {display:none}.step-0 h1 br::after{content:" "}
+}
+@media(prefers-reduced-motion:no-preference){
+ @supports(animation-timeline:scroll()){
+ body:not(.motion-off) #main:has(.step-0){min-height:calc(100svh - var(--header-height) + 96px)}
+ body:not(.motion-off) .step-0 .light-body,body:not(.motion-off) .step-0 .light-body::after,body:not(.motion-off) .step-0 .lens-surface img{animation:glass-plane linear both;animation-timeline:scroll(root block);animation-range:0px 96px}
+ body:not(.motion-off) .step-0 .light-body::after{animation-name:glass-drop}
+ body:not(.motion-off) .step-0 .lens-surface img{animation-name:glass-land}
+ }
+}
+@keyframes glass-plane{from{transform:rotateY(-4deg) rotateX(2deg)}to{transform:rotateY(3deg) rotateX(-2deg)}}
+@keyframes glass-drop{from{transform:translateY(0) rotate(-45deg)}to{transform:translateY(14px) rotate(-36deg)}}
+@keyframes glass-land{from{transform:scale(1.09)}to{transform:scale(1.16) translateY(-2%)}}

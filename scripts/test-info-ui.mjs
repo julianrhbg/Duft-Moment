@@ -34,7 +34,7 @@ const link=(specifier,parent)=>moduleFor(path.posix.join(path.posix.dirname(pare
 const app=await moduleFor('app.mjs');await app.link(link);const evaluation=app.evaluate();if(earlyStart){await new Promise(r=>setTimeout(r,0));const choice=app.namespace.setActivity('focus');assert.equal(requests,1);releaseStartup();await evaluation;await choice;assert.equal(app.namespace.testing.state().step,1);assert.equal(app.namespace.testing.state().answers.activity,'focus');assert.equal(requests,1);app.namespace.testing.home();}else await evaluation;
 const tick=async()=>{for(let n=0;n<12;n++){await new Promise(r=>setTimeout(r,2));const frames=[...raf.values()];raf.clear();frames.forEach(fn=>fn());}};
 const findButton=(text,root=document.body)=>root.querySelectorAll('button').find(n=>n.textContent===text||n.textContent.startsWith(text));
-await tick();assert(document.querySelector('#main').textContent.includes('Was hastdu vor?'));assert(!modules.has('info-demo.mjs'));assert(!modules.has('info-room.mjs'));
+await tick();assert(document.querySelector('#main').textContent.includes('Was hast du vor?'));assert(!modules.has('info-demo.mjs'));assert(!modules.has('info-room.mjs'));
 findButton('Lernen & Arbeiten').events.get('click')[0]();await tick();assert.equal(app.namespace.testing.state().step,1);
 const previous=JSON.stringify(app.namespace.testing.state()),beforeRequests=requests;
 fire(document.querySelector('#info-button'),'click');await tick();
