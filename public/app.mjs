@@ -72,7 +72,7 @@ async function setActivity(activity){
 function stages(){return ['activity','intensity','character','note'];}
 function setAfter(value){if(busy||!activeQuestion)return;questionTrail.push({...answers});answers[activeQuestion.key]=value;if(activeQuestion.key==='group')answers.characterAnswered=true;activeQuestion=null;result();}
 function back(){if(step<=0)return home();if(step>=2&&questionTrail.length){answers=questionTrail.pop();step=2+questionTrail.length;}else{step=Math.max(0,step-1);if(step===1){answers={activity:answers.activity,intensity:answers.intensity,group:'any'};questionTrail=[];}}activeQuestion=null;history.pushState(flowState(),'','/');renderQuiz();}
-function progress(){return el('div',{class:'flow-nav'},step>0?btn(el('span',{html:icon('back')}),back,'back-button',{'aria-label':'Zurück'}):el('span',{class:'flow-context'},'Duft finden'),el('span',{class:'progress'},`Frage ${step+1}`));}
+function progress(){return el('div',{class:'flow-nav'},step>0?btn(el('span',{html:icon('back')}),back,'back-button',{'aria-label':'Zurück'}):el('span',{'aria-hidden':'true'}),el('span',{class:'progress'},`Frage ${step+1}`));}
 function selectChoice(name,detail,fn,selected=false){return btn([el('span',{class:'choice-copy'},el('span',{class:'choice-name'},name),detail?el('small',{},detail):null),el('span',{class:'selection-mark','aria-hidden':'true'})],fn,`choice${selected?' selected':''}`,{'aria-pressed':selected});}
 function renderQuiz(){
  if(!config)return;
@@ -91,7 +91,7 @@ function renderQuiz(){
  }else{
   copy.append(el('h1',{},'Wie',el('br'),'intensiv?'));
   const choices=el('div',{class:'choices intensity-choices','aria-label':'Intensität'});
-  for(const[key,name]of Object.entries(intensities))choices.append(selectChoice(name,config.settings.defaultIntensity===key?'Hausstandard':null,()=>result(key),answers.intensity===key));
+  for(const[key,name]of Object.entries(intensities))choices.append(selectChoice(name,config.settings.defaultIntensity===key?'Voreinstellung':null,()=>result(key),answers.intensity===key));
   copy.append(choices);
   if(config.device.review!=='verified')copy.append(el('p',{class:'dose-note'},'Noch keine Tropfenmengen: Die Dosierungsgrundlage ist ungeprüft.'));
  }
@@ -138,14 +138,14 @@ function renderResult(selected){
  const copy=el('section',{class:'copy'},el('h1',{},r.name));
  const parts=el('dl',{class:'recipe-parts','aria-label':dosed?'Geprüfte Tropfenmengen':'Mischungsverhältnis, keine Dosierung'});
  for(const p of selected.parts||r.parts){const oil=config.oils.find(o=>o.id===p.oil);parts.append(el('div',{class:'part'},el('dt',{class:'part-name'},oil.name),el('dd',{class:'part-amount'},dosed?p.drops:p.ratio,el('span',{},dosed?'Tropfen':p.ratio===1?'Teil':'Teile'))));}
- copy.append(parts,el('p',{class:'scent-description'},r.description));
- if(!dosed)copy.append(el('div',{class:'recipe-note'},el('strong',{},'Verhältnis, keine Tropfenangabe.'),el('span',{},'Produkt- oder Geräteprüfung steht aus. Die Intensität ist noch undosiert.'),btn('Details',()=>showSources(),'inline-link',{'aria-label':'Hinweise zur ungeprüften Dosierung'})));
- else copy.append(el('p',{class:'recipe-note'},'Interne Rezeptregel. Wasser nur bis MAX.',btn('Anwendung',()=>showSources(),'inline-link')));
+ copy.append(parts);if(dosed)copy.append(el('p',{class:'dose-total'},'Insgesamt '+selected.parts.reduce((sum,p)=>sum+p.drops,0)+' Tropfen'));copy.append(el('p',{class:'scent-description'},r.description));
+ if(!dosed)copy.append(el('div',{class:'recipe-note'},el('strong',{},'Verhältnis, keine Tropfenangabe.'),el('span',{},'Produkt- oder Geräteprüfung steht aus.'),btn('Details',()=>showSources(),'inline-link',{'aria-label':'Hinweise zur ungeprüften Dosierung'})));
+ else copy.append(el('p',{class:'recipe-note'},'Wasser nur bis zur MAX-Markierung.',btn('Anwendung',()=>showSources(),'inline-link')));
  if(selected.fallback)copy.append(el('p',{class:'notice fallback'},'Alternative: Die Duftrichtung passt, die Tätigkeit ist diesem Rezept nicht ausdrücklich zugeordnet.'));
  const again=btn('Andere Mischung',()=>result(),'primary');
- if(!selected.alternatives){again.disabled=true;again.dataset.only='true';again.title='Keine weitere passende Zusammensetzung verfügbar.';}
- copy.append(el('div',{class:'result-actions'},again,btn('Auswahl ändern',showSelection,'text-button')));
- if(!selected.alternatives)copy.append(el('p',{class:'availability-note'},'Aktuell die einzige passende Zusammensetzung.'));
+ 
+ copy.append(el('div',{class:'result-actions'},selected.alternatives?again:null,btn('Auswahl ändern',showSelection,'text-button')));
+
  copy.append(el('div',{class:'flow-error',role:'alert'}));mount(layout(copy,'result'));
 }
 function showSources(){

@@ -412,3 +412,20 @@ body { background:radial-gradient(ellipse at 98% 12%,#a5b5bf22,transparent 52%),
  .admin-card { border-color:var(--line); }
  .admin input:not([type='checkbox']),.admin select,.admin textarea { border-color:var(--control-border); }
 }
+
+/* A framed seasonal print and a quiet, readable mixing sheet. */
+.composition h1 {font-family:var(--serif);font-weight:400;letter-spacing:-.048em;text-wrap:balance}
+.light-body,.step-1 .light-body {aspect-ratio:4/5}
+.light-body::before,.lens-surface,.lens-surface::after,.lens-rim {border-radius:48% 48% 5px 5px / 36% 36% 5px 5px}
+.cast-shadow,.atmosphere::before {display:none}
+.brand-mark {border-radius:65% 35% 58% 42%;color:var(--gold)}
+.choices {gap:8px}
+.choices .choice {background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 15px;min-height:54px}
+.choices .choice:hover,.choices .choice:focus-visible {border-color:var(--gold)}
+.choices .selection-mark {display:none}
+.choices .choice.selected {border-color:var(--gold)}
+.recipe-parts {margin-bottom:0}
+.dose-total {font-size:.875rem;color:var(--muted);text-align:right;padding:.8rem 0 1.15rem;font-variant-numeric:tabular-nums}
+dialog {border-radius:16px}
+@media(min-width:721px){.composition .light-body {width:min(78%,330px)}}
+@media(max-width:720px){.activity-choices{grid-template-columns:repeat(2,minmax(0,1fr))}.activity-choices .choice{min-height:62px}.activity-choices .choice-name{font-size:clamp(.94rem,4vw,1.08rem)}}
