@@ -460,3 +460,23 @@ dialog {border-radius:16px}
 @keyframes glass-plane{from{transform:rotateY(-4deg) rotateX(2deg)}to{transform:rotateY(3deg) rotateX(-2deg)}}
 @keyframes glass-drop{from{transform:translateY(0) rotate(-45deg)}to{transform:translateY(14px) rotate(-36deg)}}
 @keyframes glass-land{from{transform:scale(1.09)}to{transform:scale(1.16) translateY(-2%)}}
+
+/* Product studio: seasonal light behind the original 3D vessel. */
+.composition .model-ready {isolation:isolate}
+.composition .model-ready::after,.composition .model-ready .lens-rim::after {display:none}
+.object-model {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.composition .model-ready .lens-surface img {opacity:.33;filter:saturate(.6)}
+.composition .model-ready .lens-surface {background:linear-gradient(155deg,#dce1dc,#d6c6ae 62%,#ba9573)}
+.composition .model-ready .lens-surface,.composition .model-ready .lens-surface::after,.composition .model-ready .lens-rim,.composition .model-ready::before {border-radius:16px}
+.recipe-parts .part {border-bottom-style:solid}
+.result .part-amount {font-family:var(--serif);font-variant-numeric:lining-nums tabular-nums}
+.result .result-actions {align-items:center}
+@media(prefers-color-scheme:dark){.composition .model-ready .lens-surface{background:linear-gradient(155deg,#45484a,#52473e 65%,#745036)}}
+@media(max-width:720px){
+ .composition.result{display:flex;flex-direction:column;align-items:stretch;gap:0}
+ .result .atmosphere{order:-1;position:relative;display:grid;inset:auto;width:100%;height:clamp(128px,20svh,175px)}
+ .result .light-body{width:100%;height:100%;transform:none}
+ .result .copy{padding-top:18px}
+ .result h1{margin-bottom:20px}
+}
+@media(max-width:720px){.composition.result .atmosphere{flex:none;overflow:hidden;border-radius:16px}.composition.result .light-body{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto}}

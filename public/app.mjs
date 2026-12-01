@@ -1,3 +1,4 @@
+import {stageModel} from './diffuser.mjs';
 import {chooseAdaptive,nextQuestion,isMorning,sceneFor} from './engine.mjs';
 import {groups,activities,intensities,sourceFallback} from './meta.mjs';
 import {el,btn,icon,toast,api} from './ui.mjs';
@@ -44,7 +45,8 @@ async function refresh(signal){
  return config;
 }
 function focusMain(){requestAnimationFrame(()=>{if(document.querySelector('#opening:not([hidden])'))return;main.focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});});}
-function mount(node){main.replaceChildren(node);document.body.dataset.view=view;focusMain();}
+let disposeModel=()=>{};
+function mount(node,count=0){disposeModel();main.replaceChildren(node);const stage=node.querySelector('.light-body');if(stage)disposeModel=stageModel(stage,count,motionReduced);document.body.dataset.view=view;focusMain();}
 function atmosphere(){
  const scene=sceneFor(config,now());lastScene=scene.id;
  return el('aside',{class:'atmosphere','aria-hidden':'true','data-time':scene.time},
@@ -146,7 +148,7 @@ function renderResult(selected){
  
  copy.append(el('div',{class:'result-actions'},selected.alternatives?again:null,btn('Auswahl ändern',showSelection,'text-button')));
 
- copy.append(el('div',{class:'flow-error',role:'alert'}));mount(layout(copy,'result'));
+ copy.append(el('div',{class:'flow-error',role:'alert'}));mount(layout(copy,'result'),selected.parts?.reduce((sum,p)=>sum+p.drops,0)||0);
 }
 function showSources(){
  const box=document.querySelector('#dialog-content');box.replaceChildren(
@@ -165,6 +167,7 @@ function showSources(){
  if(!dialog.open)dialog.showModal();
 }
 async function admin(){
+ disposeModel();
  run++;controller?.abort();answers={};view='admin';busy=false;main.removeAttribute('aria-busy');const adminRun=run;
  history.pushState({view:'admin'},'','#verwaltung');document.body.dataset.view='admin';
  await openAdmin(main,{onHome:home,isActive:()=>view==='admin'&&run===adminRun,onSaved:async()=>{version=0;await refresh();}});
@@ -172,7 +175,7 @@ async function admin(){
 function clockChanged(){
  if(!config)return;
  if(answers.activity==='wake'&&!isMorning(now())){controller?.abort();run++;busy=false;main.removeAttribute('aria-busy');answers={};step=0;history.replaceState({run,step},'','/');renderQuiz();toast('Es ist nicht mehr Morgen. Bitte wähle deine Tätigkeit neu.');}
- else if(view==='quiz')renderQuiz();else if(view==='result'){const scene=main.querySelector('.atmosphere');if(scene)scene.replaceWith(atmosphere());}
+ else if(view==='quiz')renderQuiz();else if(view==='result'){const scene=main.querySelector('.atmosphere');if(scene){const next=atmosphere();disposeModel();scene.replaceWith(next);disposeModel=stageModel(next.querySelector('.light-body'),0,motionReduced);}}
 }
 window.addEventListener('popstate',e=>{closeMenu();if(e.state?.overlay==='info'||location.hash==='#info'){showSources();return;}controller?.abort();busy=false;main.removeAttribute('aria-busy');if(dialog.open)dialog.close();if(location.hash==='#verwaltung')return admin();if(e.state?.run===run&&Number.isInteger(e.state.step)&&e.state.step>=0&&e.state.step<=stages().length&&(e.state.step===0||e.state.answers?.activity)){step=e.state.step;answers={...(e.state.answers||{})};questionTrail=(e.state.questionTrail||[]).map(a=>({...a}));activeQuestion=null;alternativeIndex=e.state.alternativeIndex||0;if(step===stages().length){view='result';const selected=chooseAdaptive(config,answers,{date:now(),alternativeIndex});if(selected.recipe)renderResult(selected);else home(false);}else renderQuiz();}else home(false);});
 window.addEventListener('pageshow',e=>{if(e.persisted)home();});
